@@ -38,8 +38,11 @@ export function useBooking({ slug, reload, onRelease }: BookingOptions) {
       if (!isOffline && !LOST_SLOT_CODES.includes(reason.code)) throw reason;
       setError(isOffline ? LOST_CONNECTION : reason.message);
       setIsCodeStep(false);
-      if (!isOffline) onRelease();
-      await Promise.all([refresh(), reload()]);
+      await refresh();
+      // The hour stays chosen after a lost connection: a repeat answers whether the booking was saved.
+      if (isOffline) return;
+      onRelease();
+      await reload();
       return;
     }
     setBooked(choice);

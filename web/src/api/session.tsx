@@ -26,20 +26,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const session = useMemo<Session>(() => ({ me, setMe, refresh, signOut }), [me, refresh, signOut]);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let isAsking = false;
     const ask = async () => {
+      if (isAsking) return;
+      isAsking = true;
+      clearTimeout(timer);
       try {
         setMe(await api.get<Me>('/me'));
       } catch {
         // A failure says nothing about who this is, so the person must not look signed out.
         timer = setTimeout(ask, RETRY_MS);
       }
+      isAsking = false;
     };
     // Another tab may have signed somebody else in.
     const askWhenSeen = () => {
-      if (document.visibilityState !== 'visible') return;
-      clearTimeout(timer);
-      void ask();
+      if (document.visibilityState === 'visible') void ask();
     };
     void ask();
     document.addEventListener('visibilitychange', askWhenSeen);
