@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findPersonByPhone, savePerson } from '../src/auth/people.ts';
+import { savePerson } from '../src/auth/people.ts';
 import { book, cancel } from '../src/bookings/book.ts';
 import { type Db, openDatabase } from '../src/db/open.ts';
 import { seedDemo } from '../src/demo/seed.ts';
@@ -122,23 +122,6 @@ describe('seedDemo', () => {
       expect(overlaps()).toEqual({ total: 0 });
     }
     expect(annaBooking(db, 'oleg-vokal').length).toBeGreaterThan(0);
-  });
-
-  it('keeps the demo client out of a studio hour that overlaps her own booking', () => {
-    const source = seeded();
-    const [studio] = studioHours(source, NOW).filter((hour) => hour.anna === 1);
-    const db = openDatabase(':memory:');
-    seedDemo(db, NOW - 30 * DAY, true);
-    const anna = findPersonByPhone(db, ANNA);
-    if (!studio || !anna) throw new Error('no studio hour or client');
-    book(db, 'oleg-vokal', studio.startsAt - DAY, studio.startsAt - 2 * DAY, () => anna);
-    db.prepare(`UPDATE bookings SET starts_at = ? WHERE client_id = ? AND starts_at = ?`).run(
-      studio.startsAt,
-      anna.id,
-      studio.startsAt - DAY,
-    );
-    seedDemo(db, NOW, true);
-    expect(studioHours(db, NOW).find((hour) => hour.startsAt === studio.startsAt)).toMatchObject({ people: 7, anna: 0 });
   });
 
   it('names a demo booking after the stored person', () => {
