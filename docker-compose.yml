@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - okoshko-data:/data
+    restart: unless-stopped
+
+volumes:
+  okoshko-data:
