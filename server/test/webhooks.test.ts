@@ -26,15 +26,16 @@ function setup() {
   const db = openDatabase(':memory:');
   const clock = { now: START };
   const ownerId = savePerson(db, { firstName: 'Марина', lastName: 'Лебедева', phone: '+79000000001' }, START);
-  const clientId = savePerson(db, { firstName: 'Анна', lastName: 'Соколова', phone: '+79000000010' }, START);
+  const anna = { firstName: 'Анна', lastName: 'Соколова', phone: '+79000000010' };
+  const client = { ...anna, id: savePerson(db, anna, START) };
   createCalendar(db, ownerId, null, 'Europe/Moscow', START);
   const calendar = findCalendarByOwner(db, ownerId);
   if (!calendar) throw new Error('no calendar');
   saveSchedule(db, calendar, { format: 'individual', capacity: 1, workingDays: calendar.workingDays }, 'test');
   const slot = upcomingDays(calendar.workingDays, calendar.timezone, START)[1]?.slots[0];
   if (!slot) throw new Error('no slot');
-  const bookingId = book(db, 'test', slot.startsAt, START, () => clientId);
-  return { db, clock, clientId, bookingId, calendarId: calendar.id };
+  const bookingId = book(db, 'test', slot.startsAt, START, () => client);
+  return { db, clock, client, clientId: client.id, startsAt: slot.startsAt, bookingId, calendarId: calendar.id };
 }
 
 interface Received {
@@ -133,8 +134,8 @@ describe('sender', () => {
     expect(deliveries(db, calendarId)[0]).toMatchObject({ status: 'delivered', attempts: 4 });
   });
 
-  it('500: after the last attempt the event is failed and is not sent again', async () => {
-    const { db, clock, calendarId } = setup();
+  it('500: the event fails after the last attempt, and a new booking still succeeds', async () => {
+    const { db, clock, calendarId, client, startsAt } = setup();
     const receiver = await startReceiver(reply(500));
     const { sender } = startSender(db, receiver.url, clock);
     for (let attempt = 1; attempt <= MAX_ATTEMPTS + 2; attempt += 1) {
@@ -143,6 +144,8 @@ describe('sender', () => {
     }
     expect(receiver.received).toHaveLength(MAX_ATTEMPTS);
     expect(deliveries(db, calendarId)[0]).toMatchObject({ status: 'failed', attempts: MAX_ATTEMPTS, lastError: 'HTTP 500' });
+    book(db, 'test', startsAt + HOUR, clock.now, () => client);
+    expect(deliveries(db, calendarId)).toMatchObject([{ status: 'pending' }, { status: 'failed' }]);
   });
 
   it('302: a redirect is a refusal and is not followed', async () => {

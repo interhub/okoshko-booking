@@ -11,7 +11,7 @@ import { writeTransaction } from '../db/open.ts';
 import { AppError } from '../lib/errors.ts';
 import { normalizePhone } from '../lib/phone.ts';
 import { recentDeliveries } from '../webhooks/outbox.ts';
-import { type Calendar, createCalendar, findCalendarByOwner, saveSchedule, toOwnCalendar } from './store.ts';
+import { type Calendar, createCalendar, findCalendarByOwner, renameCalendar, saveSchedule, toOwnCalendar } from './store.ts';
 
 const RECENT_WEBHOOKS = 5;
 
@@ -21,7 +21,9 @@ function register({ db, now }: AppContext, input: RegisterInput): string {
   if (!IANAZone.isValidZone(timezone)) throw new AppError('invalid_input', 'Неизвестный часовой пояс.');
   return writeTransaction(db, () => {
     const personId = savePerson(db, { firstName, lastName, phone }, now());
-    if (!findCalendarByOwner(db, personId)) createCalendar(db, personId, input.businessName || null, timezone, now());
+    const calendar = findCalendarByOwner(db, personId);
+    if (!calendar) createCalendar(db, personId, input.businessName || null, timezone, now());
+    else if (input.businessName) renameCalendar(db, calendar.id, input.businessName);
     return personId;
   });
 }

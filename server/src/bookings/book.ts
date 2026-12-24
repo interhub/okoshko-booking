@@ -6,6 +6,12 @@ import { type Db, writeTransaction } from '../db/open.ts';
 import { AppError } from '../lib/errors.ts';
 import { enqueueBookingEvent } from '../webhooks/outbox.ts';
 
+export interface BookingClient {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
 /** Active bookings that share any minute with this hour. They differ from the hour itself after a schedule shift. */
 const OVERLAPPING = `
   SELECT COUNT(*) AS taken FROM bookings
@@ -46,17 +52,17 @@ function assertPlaceIsFree(db: Db, calendar: Calendar, clientId: string, startsA
  * Checks and writes under one write lock, so parallel requests, even from different processes, go one by one.
  * `resolveClient` runs inside the same transaction: a refused booking leaves no new person behind.
  */
-export function book(db: Db, slug: string, startsAt: number, now: number, resolveClient: () => string): string {
+export function book(db: Db, slug: string, startsAt: number, now: number, resolveClient: () => BookingClient): string {
   return writeTransaction(db, () => {
     const calendar = findCalendarBySlug(db, slug);
     if (!calendar) throw new AppError('not_found', 'Такого календаря нет. Проверьте ссылку.');
-    const clientId = resolveClient();
-    assertPlaceIsFree(db, calendar, clientId, startsAt, now);
+    const client = resolveClient();
+    assertPlaceIsFree(db, calendar, client.id, startsAt, now);
     const id = randomUUID();
     db.prepare(
-      `INSERT INTO bookings (id, calendar_id, client_id, starts_at, seat_no, status, created_at)
-       VALUES (?, ?, ?, ?, ?, 'active', ?)`,
-    ).run(id, calendar.id, clientId, startsAt, lowestFreeSeat(db, calendar.id, startsAt), now);
+      `INSERT INTO bookings (id, calendar_id, client_id, client_first_name, client_last_name, starts_at, seat_no, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?)`,
+    ).run(id, calendar.id, client.id, client.firstName, client.lastName, startsAt, lowestFreeSeat(db, calendar.id, startsAt), now);
     enqueueBookingEvent(db, 'booking.created', id, now);
     return id;
   });

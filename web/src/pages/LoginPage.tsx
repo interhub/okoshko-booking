@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import type { Me } from '../../../shared/contract.ts';
 import { ApiError, api } from '../api/client.ts';
 import { useSession } from '../api/session.tsx';
@@ -17,19 +17,22 @@ function localPath(next: string | null): string | null {
 
 export function LoginPage() {
   useTitle('Вход');
-  const { setMe } = useSession();
-  const navigate = useNavigate();
+  const { me, setMe, refresh } = useSession();
   const [params] = useSearchParams();
   const [phone, setPhone] = useState('');
   const [isUnknownPhone, setIsUnknownPhone] = useState(false);
   const step = usePhoneStep(phone);
 
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  if (me?.person) return <Navigate to={localPath(params.get('next')) ?? (me.calendar ? '/admin' : '/my')} replace />;
+
   const login = async (code: string) => {
     setIsUnknownPhone(false);
     try {
-      const me = await api.post<Me>('/auth/login', { phone, code });
-      setMe(me);
-      void navigate(localPath(params.get('next')) ?? (me.calendar ? '/admin' : '/my'));
+      setMe(await api.post<Me>('/auth/login', { phone, code }));
     } catch (error) {
       setIsUnknownPhone(error instanceof ApiError && error.code === 'unknown_phone');
       throw error;
@@ -59,7 +62,7 @@ export function LoginPage() {
         </form>
       )}
       {isUnknownPhone && (
-        <Link className="auth-switch" to="/start">
+        <Link className="auth-switch" to="/start" state={{ phone }}>
           Создать календарь на этот номер
         </Link>
       )}

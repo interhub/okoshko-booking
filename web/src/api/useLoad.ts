@@ -19,11 +19,20 @@ async function load<T>(path: string): Promise<Loaded<T>> {
   }
 }
 
+/** A failed reload of the same path keeps what is on the screen, unless the page or the session is gone. */
+function keepData<T>(previous: Loaded<T> | null, next: Loaded<T>): Loaded<T> {
+  const isKept = next.error !== null && !next.isMissing && !next.isSignedOut && previous?.path === next.path;
+  return isKept ? { ...next, data: previous.data } : next;
+}
+
 /** Loads a path and keeps the previous data on screen while `reload` works. A lost session leads the page to the sign-in. */
 export function useLoad<T>(path: string) {
   const { refresh } = useSession();
   const [loaded, setLoaded] = useState<Loaded<T> | null>(null);
-  const reload = useCallback(async () => setLoaded(await load<T>(path)), [path]);
+  const reload = useCallback(async () => {
+    const result = await load<T>(path);
+    setLoaded((previous) => keepData(previous, result));
+  }, [path]);
 
   useEffect(() => {
     let isActual = true;

@@ -1,4 +1,4 @@
-import { type Draft, hoursOf, toggleDay, WEEKDAYS } from './scheduleDraft.ts';
+import { type Draft, hoursOf, toggleDay, WEEKDAYS, withCommonHours } from './scheduleDraft.ts';
 import { TimeRange } from './TimeRange.tsx';
 
 export function WorkingHours({ draft, onChange }: { draft: Draft; onChange: (draft: Draft) => void }) {
@@ -25,7 +25,7 @@ export function WorkingHours({ draft, onChange }: { draft: Draft; onChange: (dra
           })}
         </div>
       </fieldset>
-      {!draft.isPerDay && <TimeRange legend="Время работы" hours={draft.common} onChange={(common) => onChange({ ...draft, common })} />}
+      {!draft.isPerDay && <TimeRange legend="Время работы" hours={draft.common} onChange={(common) => onChange(withCommonHours(draft, common))} />}
       <label className="choice">
         <input type="checkbox" checked={draft.isPerDay} onChange={() => onChange({ ...draft, isPerDay: !draft.isPerDay })} />
         Разное время по дням

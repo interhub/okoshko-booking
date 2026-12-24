@@ -31,7 +31,7 @@ export function AdminPage() {
         {calendar && (
           <>
             <p className="admin-title">{calendar.title}</p>
-            <div className="admin-grid">
+            <div className="admin-grid" key={me.person?.phone}>
               <ShareLink slug={calendar.slug} />
               <ScheduleForm calendar={calendar} onSaved={(saved) => setMe({ ...me, calendar: saved })} />
               <UpcomingBookings calendar={calendar} />

@@ -1,8 +1,8 @@
 import { DateTime } from 'luxon';
 import type { Person, ScheduleInput } from '../../../shared/contract.ts';
-import { findPersonByPhone, savePerson } from '../auth/people.ts';
+import { findPersonById, findPersonByPhone, savePerson, type StoredPerson } from '../auth/people.ts';
 import { book, takenPlaces } from '../bookings/book.ts';
-import { upcomingDays } from '../calendars/slots.ts';
+import { SLOT_MS, upcomingDays } from '../calendars/slots.ts';
 import { type Calendar, createCalendar, findCalendarByOwner, saveSchedule } from '../calendars/store.ts';
 import { type Db, writeTransaction } from '../db/open.ts';
 import { AppError } from '../lib/errors.ts';
@@ -89,9 +89,20 @@ function hoursFromTomorrow(calendar: Calendar, now: number): number[] {
     .filter((startsAt) => startsAt >= tomorrow);
 }
 
+function storedPerson(db: Db, id: string): StoredPerson {
+  const person = findPersonById(db, id);
+  if (!person) throw new Error(`Person ${id} is missing`);
+  return person;
+}
+
+/** A person cannot attend two calendars at once, so an hour that overlaps their booking anywhere is skipped. */
 function tryToBook(db: Db, slug: string, startsAt: number, now: number, clientId: string): boolean {
+  const busy = db
+    .prepare(`SELECT 1 FROM bookings WHERE client_id = ? AND status = 'active' AND starts_at > ? AND starts_at < ?`)
+    .get(clientId, startsAt - SLOT_MS, startsAt + SLOT_MS);
+  if (busy) return false;
   try {
-    book(db, slug, startsAt, now, () => clientId);
+    book(db, slug, startsAt, now, () => storedPerson(db, clientId));
     return true;
   } catch (error) {
     if (error instanceof AppError && SKIPPED_REFUSALS.has(error.code)) return false;

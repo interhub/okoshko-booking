@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useSession } from '../api/session.tsx';
 
 export function SiteHeader() {
   const { me, signOut } = useSession();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const loginPath = pathname.startsWith('/c/') ? `/login?next=${encodeURIComponent(pathname)}` : '/login';
   const [hasFailed, setHasFailed] = useState(false);
 
   const leave = async () => {
@@ -31,7 +33,7 @@ export function SiteHeader() {
               {hasFailed ? 'Нет связи, выйти ещё раз' : 'Выйти'}
             </button>
           ) : (
-            <Link to="/login">Войти</Link>
+            <Link to={loginPath}>Войти</Link>
           )}
         </nav>
       )}

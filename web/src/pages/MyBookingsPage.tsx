@@ -39,8 +39,8 @@ function MyBookings() {
   const { data, error, reload } = useLoad<ClientBooking[]>('/my/bookings');
   const { sendingId, error: cancelError, isFreed, cancel } = useCancel(reload);
 
-  if (error) return <LoadError message={error} onRetry={() => void reload()} />;
-  if (!data) return <p className="loading">Загружаем записи…</p>;
+  const failure = error && <LoadError message={error} onRetry={() => void reload()} />;
+  if (!data) return failure || <p className="loading">Загружаем записи…</p>;
 
   const byStart = [...data].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const upcoming = byStart.filter((booking) => booking.status === 'active' && booking.canCancel);
@@ -48,6 +48,7 @@ function MyBookings() {
 
   return (
     <>
+      {failure}
       {cancelError && (
         <p className="notice-error" role="alert">
           {cancelError}
@@ -82,7 +83,7 @@ export function MyBookingsPage() {
         <SiteHeader />
         <h1 className="wrap my-heading">Мои записи</h1>
       </div>
-      <main className="wrap my-page">{me ? <MyBookings /> : <p className="loading">Загружаем записи…</p>}</main>
+      <main className="wrap my-page">{me ? <MyBookings key={me.person?.phone} /> : <p className="loading">Загружаем записи…</p>}</main>
     </>
   );
 }

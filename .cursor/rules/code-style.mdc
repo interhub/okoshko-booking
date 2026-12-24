@@ -9,18 +9,18 @@ alwaysApply: true
 ## Types
 - `strict` is on. Do not use `any`, non-null `!` or `enum`: `erasableSyntaxOnly` in `tsconfig.json` lets Node.js run the sources without a build.
 - Import with the `.ts` or `.tsx` extension and use `import type` for types.
-- Parse every outside value with a schema from `shared/contract.ts`. Do not cast request data.
+- Parse every request body with a schema from `shared/contract.ts`. Do not cast request data.
 - Take request and response types from `shared/contract.ts`. Do not describe the same shape twice.
 
 ## Files and functions
-- Keep a file under 300 lines and a function under 60, ESLint checks both.
-- Use named exports. Give a function a verb and a value a noun: `findCalendarBySlug`, `takenPlaces`.
+- Keep a file under 300 lines and a function under 60, ESLint checks both. In tests only the length of the file is checked.
+- Use named exports. A function that changes something starts with a verb: `saveSchedule`. A function that only calculates is named by its result: `takenPlaces`, `slotsOfDay`.
 - Name every number that has a meaning: `BOOKING_WINDOW_DAYS`, `LEASE_MS`.
 - Pass `db` and `now` as arguments. Do not read the clock deep inside the logic, tests set it.
 
 ## Errors
 - Throw `AppError` from `server/src/lib/errors.ts` for an expected refusal. Its message is in Russian and is shown to the person.
-- Do not swallow an error. An unexpected one goes to the log and becomes `internal`.
+- Do not swallow an error without a comment that says why it is safe. An unexpected one goes to the log and becomes `internal`.
 
 ## Comments
 - Write comments in English and only where the code cannot say why.

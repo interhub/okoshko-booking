@@ -50,6 +50,11 @@ export function toggleDay(draft: Draft, weekday: number): Draft {
   return { ...draft, weekdays, byDay: { ...draft.byDay, [weekday]: undefined } };
 }
 
+/** Drops the hours of single days, so that per-day editing starts from the new common time. */
+export function withCommonHours(draft: Draft, common: Hours): Draft {
+  return { ...draft, common, byDay: {} };
+}
+
 function daysOf(draft: Draft): WorkingDay[] {
   return draft.weekdays.map((weekday) => ({ weekday, ...hoursOf(draft, weekday) }));
 }

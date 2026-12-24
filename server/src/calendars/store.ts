@@ -68,6 +68,10 @@ export function createCalendar(db: Db, ownerId: string, businessName: string | n
   writeWorkingDays(db, id, draft);
 }
 
+export function renameCalendar(db: Db, calendarId: string, businessName: string): void {
+  db.prepare('UPDATE calendars SET business_name = ? WHERE id = ?').run(businessName, calendarId);
+}
+
 /** Existing bookings stay as they are; the new rules apply to new bookings. */
 export function saveSchedule(db: Db, calendar: Calendar, schedule: ScheduleInput, slug = newSlug()): void {
   const capacity = schedule.format === 'individual' ? 1 : schedule.capacity;

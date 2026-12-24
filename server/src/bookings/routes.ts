@@ -7,19 +7,19 @@ import { currentPerson, openSession, requirePerson } from '../auth/sessions.ts';
 import { findCalendarBySlug } from '../calendars/store.ts';
 import { AppError } from '../lib/errors.ts';
 import { normalizePhone } from '../lib/phone.ts';
-import { book, cancel } from './book.ts';
+import { book, type BookingClient, cancel } from './book.ts';
 import { describePublicCalendar, listClientBookings, readClientBooking } from './views.ts';
 
 /** A new client is saved inside the booking transaction; a signed-in one is taken from the session. */
-function clientResolver(context: AppContext, request: FastifyRequest, contact: BookInput['contact']): () => string {
+function clientResolver(context: AppContext, request: FastifyRequest, contact: BookInput['contact']): () => BookingClient {
   if (!contact) {
-    const { id } = requirePerson(context, request);
-    return () => id;
+    const person = requirePerson(context, request);
+    return () => person;
   }
   assertCode(context.config, contact.code);
   const { firstName, lastName } = contact;
   const phone = normalizePhone(contact.phone);
-  return () => saveClient(context.db, { firstName, lastName, phone }, context.now());
+  return () => ({ id: saveClient(context.db, { firstName, lastName, phone }, context.now()), firstName, lastName });
 }
 
 export function registerBookingRoutes(app: FastifyInstance, context: AppContext): void {
@@ -36,7 +36,11 @@ export function registerBookingRoutes(app: FastifyInstance, context: AppContext)
     const { startsAt, contact } = bookSchema.parse(request.body);
     const resolveClient = clientResolver(context, request, contact);
     let clientId = '';
-    const bookingId = book(db, request.params.slug, Date.parse(startsAt), now(), () => (clientId = resolveClient()));
+    const bookingId = book(db, request.params.slug, Date.parse(startsAt), now(), () => {
+      const client = resolveClient();
+      clientId = client.id;
+      return client;
+    });
     if (contact) openSession(context, request, reply, clientId);
     return reply.code(201).send(readClientBooking(db, clientId, bookingId, now()));
   });

@@ -30,7 +30,7 @@ export interface DueEvent {
 const EVENT_SOURCE = `
   SELECT b.calendar_id AS calendarId, b.starts_at AS startsAt, c.timezone, c.format, c.slug,
          COALESCE(c.business_name, o.first_name || ' ' || o.last_name) AS title,
-         p.first_name AS firstName, p.last_name AS lastName, p.phone
+         b.client_first_name AS firstName, b.client_last_name AS lastName, p.phone
   FROM bookings b
   JOIN calendars c ON c.id = b.calendar_id
   JOIN people o ON o.id = c.owner_id
@@ -120,7 +120,7 @@ export function recentDeliveries(db: Db, calendarId: string, limit: number): Web
   const rows = db
     .prepare<[string, number], DeliveryRow>(
       `SELECT event_id AS eventId, payload, status, attempts, last_error AS lastError
-       FROM webhook_outbox WHERE calendar_id = ? ORDER BY seq DESC LIMIT ?`,
+       FROM webhook_outbox WHERE calendar_id = ? ORDER BY status = 'failed' DESC, seq DESC LIMIT ?`,
     )
     .all(calendarId, limit);
   return rows.map((row) => {

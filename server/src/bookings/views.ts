@@ -66,7 +66,7 @@ interface AdminRow {
 export function listAdminBookings(db: Db, calendar: Calendar, now: number): AdminBooking[] {
   const rows = db
     .prepare<[string, number], AdminRow>(
-      `SELECT b.id, b.starts_at AS startsAt, p.first_name AS firstName, p.last_name AS lastName, p.phone
+      `SELECT b.id, b.starts_at AS startsAt, b.client_first_name AS firstName, b.client_last_name AS lastName, p.phone
        FROM bookings b JOIN people p ON p.id = b.client_id
        WHERE b.calendar_id = ? AND b.status = 'active' AND b.starts_at > ?
        ORDER BY b.starts_at, b.seat_no`,

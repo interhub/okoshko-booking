@@ -30,7 +30,9 @@ export function ScheduleForm({ calendar, onSaved }: ScheduleFormProps) {
     if (problem) return;
     setStatus({ kind: 'sending' });
     try {
-      onSaved(await api.put<OwnCalendar>('/calendar/schedule', toInput(draft)));
+      const saved = await api.put<OwnCalendar>('/calendar/schedule', toInput(draft));
+      onSaved(saved);
+      setDraft(draftFrom(saved));
       setStatus({ kind: 'saved' });
     } catch (reason) {
       setStatus({ kind: 'failed', message: messageOf(reason) });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { savePerson } from '../src/auth/people.ts';
+import { findPersonByPhone, savePerson } from '../src/auth/people.ts';
 import { book, cancel } from '../src/bookings/book.ts';
 import { type Db, openDatabase } from '../src/db/open.ts';
 import { seedDemo } from '../src/demo/seed.ts';
@@ -88,7 +88,7 @@ describe('seedDemo', () => {
     if (!vocal) throw new Error('no booking');
     cancel(db, vocal.id, vocal.clientId, NOW);
     const stranger = savePerson(db, { firstName: 'Иван', lastName: 'Петров', phone: '+79215550000' }, NOW);
-    book(db, 'oleg-vokal', vocal.startsAt, NOW, () => stranger);
+    book(db, 'oleg-vokal', vocal.startsAt, NOW, () => ({ id: stranger, firstName: 'Иван', lastName: 'Петров' }));
     seedDemo(db, NOW, true);
     const [moved] = annaBooking(db, 'oleg-vokal');
     expect(moved?.startsAt).toBeGreaterThan(vocal.startsAt);
@@ -100,9 +100,57 @@ describe('seedDemo', () => {
     expect(counts(db)[3]).toBeGreaterThan(0);
     expect(counts(db)[4]).toBe(0);
     const person = savePerson(db, { firstName: 'Иван', lastName: 'Петров', phone: '+79215550000' }, NOW);
-    book(db, 'polden-bachata', Date.parse('2026-03-14T08:00:00Z'), NOW, () => person);
+    book(db, 'polden-bachata', Date.parse('2026-03-14T08:00:00Z'), NOW, () => ({ id: person, firstName: 'Иван', lastName: 'Петров' }));
     seedDemo(db, NOW, false);
     expect(counts(db)[4]).toBe(1);
+  });
+
+  it('never books the demo client into two calendars at the same time', () => {
+    const db = openDatabase(':memory:');
+    const overlaps = () =>
+      db
+        .prepare<[string, number], { total: number }>(
+          `SELECT COUNT(*) AS total FROM bookings a
+           JOIN bookings b ON b.client_id = a.client_id AND b.calendar_id > a.calendar_id
+           JOIN people p ON p.id = a.client_id
+           WHERE p.phone = ? AND a.status = 'active' AND b.status = 'active' AND ABS(a.starts_at - b.starts_at) < ?`,
+        )
+        .get(ANNA, 3_600_000);
+    // Friday, 09:00 and 12:30 in Moscow, then Saturday 12:30.
+    for (const moment of ['2026-12-25T06:00:00Z', '2026-12-25T09:30:00Z', '2026-12-26T09:30:00Z']) {
+      seedDemo(db, Date.parse(moment), true);
+      expect(overlaps()).toEqual({ total: 0 });
+    }
+    expect(annaBooking(db, 'oleg-vokal').length).toBeGreaterThan(0);
+  });
+
+  it('keeps the demo client out of a studio hour that overlaps her own booking', () => {
+    const source = seeded();
+    const [studio] = studioHours(source, NOW).filter((hour) => hour.anna === 1);
+    const db = openDatabase(':memory:');
+    seedDemo(db, NOW - 30 * DAY, true);
+    const anna = findPersonByPhone(db, ANNA);
+    if (!studio || !anna) throw new Error('no studio hour or client');
+    book(db, 'oleg-vokal', studio.startsAt - DAY, studio.startsAt - 2 * DAY, () => anna);
+    db.prepare(`UPDATE bookings SET starts_at = ? WHERE client_id = ? AND starts_at = ?`).run(
+      studio.startsAt,
+      anna.id,
+      studio.startsAt - DAY,
+    );
+    seedDemo(db, NOW, true);
+    expect(studioHours(db, NOW).find((hour) => hour.startsAt === studio.startsAt)).toMatchObject({ people: 7, anna: 0 });
+  });
+
+  it('names a demo booking after the stored person', () => {
+    const db = openDatabase(':memory:');
+    savePerson(db, { firstName: 'Анюта', lastName: 'Соколова', phone: ANNA }, NOW);
+    seedDemo(db, NOW, true);
+    const names = db
+      .prepare(
+        `SELECT DISTINCT b.client_first_name AS name FROM bookings b JOIN people p ON p.id = b.client_id WHERE p.phone = ?`,
+      )
+      .all(ANNA);
+    expect(names).toEqual([{ name: 'Анюта' }]);
   });
 
   it('leaves real people, their bookings and a changed demo calendar as they are', () => {

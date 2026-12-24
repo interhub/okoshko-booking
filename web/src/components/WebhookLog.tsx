@@ -8,10 +8,16 @@ const TYPE_LABELS: Record<WebhookPayload['type'], string> = {
   'booking.cancelled': 'Отмена',
 };
 
+/** Reasons the sender writes in words; HTTP codes are shown as they are. */
+const ERROR_LABELS: Record<string, string> = {
+  timeout: 'внешняя система не ответила вовремя',
+  'no connection': 'нет связи с внешней системой',
+};
+
 function describeStatus({ status, attempts, lastError }: WebhookDelivery): string {
   if (status === 'delivered') return 'доставлено';
   if (status === 'pending') return attempts > 0 ? `ждёт отправки, попытка ${attempts}` : 'ждёт отправки';
-  return lastError ? `не доставлено: ${lastError}` : 'не доставлено';
+  return lastError ? `не доставлено: ${ERROR_LABELS[lastError] ?? lastError}` : 'не доставлено';
 }
 
 function formatStart({ startsAt, timezone }: WebhookPayload['data']): string {

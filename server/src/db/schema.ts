@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   id TEXT PRIMARY KEY,
   calendar_id TEXT NOT NULL REFERENCES calendars(id),
   client_id TEXT NOT NULL REFERENCES people(id),
+  client_first_name TEXT NOT NULL,
+  client_last_name TEXT NOT NULL,
   starts_at INTEGER NOT NULL,
   seat_no INTEGER NOT NULL CHECK (seat_no >= 1),
   status TEXT NOT NULL CHECK (status IN ('active', 'cancelled')),

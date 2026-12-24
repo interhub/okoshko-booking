@@ -123,8 +123,8 @@ describe('booking by link', () => {
     const cookies = sessionOf(booked);
     await bookAs(t, slug, '9210000002', TEN);
     const insert = t.db.prepare(
-      `INSERT INTO bookings (id, calendar_id, client_id, starts_at, seat_no, status, created_at)
-       SELECT ?, calendar_id, client_id, ?, 1, 'cancelled', 0 FROM bookings LIMIT 1`,
+      `INSERT INTO bookings (id, calendar_id, client_id, client_first_name, client_last_name, starts_at, seat_no, status, created_at)
+       SELECT ?, calendar_id, client_id, client_first_name, client_last_name, ?, 1, 'cancelled', 0 FROM bookings LIMIT 1`,
     );
     for (let index = 0; index < 60; index += 1) insert.run(`old${index}`, Date.parse(TEN) + (index + 2) * 3_600_000);
     const list = await myList(cookies);
@@ -187,14 +187,15 @@ describe('booking by link', () => {
     ['a full hour', {}, 'slot_full'],
     ['an empty name', { firstName: ' ' }, 'invalid_input'],
     ['a broken phone', { phone: '12' }, 'invalid_phone'],
-  ])('a booking refused for %s leaves no person and no session', async (_label, extra, code) => {
+  ])('a booking refused for %s leaves no person, session or event', async (_label, extra, code) => {
     const { slug } = await registerOwner(t, '9210000001');
     await bookAs(t, slug, '9210000002');
-    const before = [countRows(t, 'people'), countRows(t, 'sessions')];
+    const counts = () => (['people', 'sessions', 'webhook_outbox'] as const).map((table) => countRows(t, table));
+    const before = counts();
     const payload = { startsAt: TEN, contact: { ...contactOf('9210000003'), ...extra } };
     const response = await t.app.inject({ method: 'POST', url: `/api/public/${slug}/bookings`, payload });
     expect(response.json()).toMatchObject({ error: { code } });
     expect(response.cookies).toEqual([]);
-    expect([countRows(t, 'people'), countRows(t, 'sessions')]).toEqual(before);
+    expect(counts()).toEqual(before);
   });
 });

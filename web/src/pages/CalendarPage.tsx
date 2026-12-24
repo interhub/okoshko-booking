@@ -51,15 +51,20 @@ function CalendarScreen({ slug }: { slug: string }) {
         </div>
       );
     }
-    if (error) return <LoadError message={error} onRetry={() => void reload()} />;
+    const failure = error && <LoadError message={error} onRetry={() => void reload()} />;
     if (!data) {
-      return (
+      return failure || (
         <div className="wrap">
           <p className="loading">Загружаем календарь…</p>
         </div>
       );
     }
-    return <CalendarView calendar={data} day={day} choice={choice} booking={booking} onDay={pickDay} onHour={pickHour} />;
+    return (
+      <>
+        {failure}
+        <CalendarView calendar={data} day={day} choice={choice} booking={booking} onDay={pickDay} onHour={pickHour} />
+      </>
+    );
   };
 
   return (

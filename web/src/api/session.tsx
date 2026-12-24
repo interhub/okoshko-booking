@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Me } from '../../../shared/contract.ts';
-import { ApiError, api } from './client.ts';
+import { api } from './client.ts';
 
 interface Session {
   /** Null until the first answer of the server. */
@@ -17,6 +17,7 @@ const SessionContext = createContext<Session | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
 
+  // A failed request says nothing about who this is, so the last known person stays.
   const refresh = useCallback(() => api.get<Me>('/me').then(setMe, () => undefined), []);
   const signOut = useCallback(async () => {
     await api.post('/auth/logout');
@@ -29,15 +30,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const ask = async () => {
       try {
         setMe(await api.get<Me>('/me'));
-      } catch (error) {
-        // Without a connection nobody knows who this is, so the person must not look signed out.
-        if (error instanceof ApiError && error.code === 'offline') timer = setTimeout(ask, RETRY_MS);
-        else setMe(SIGNED_OUT);
+      } catch {
+        // A failure says nothing about who this is, so the person must not look signed out.
+        timer = setTimeout(ask, RETRY_MS);
       }
     };
     void ask();
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    const refreshWhenSeen = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    document.addEventListener('visibilitychange', refreshWhenSeen);
+    return () => document.removeEventListener('visibilitychange', refreshWhenSeen);
+  }, [refresh]);
 
   return <SessionContext value={session}>{children}</SessionContext>;
 }

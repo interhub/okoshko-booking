@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Me, OwnCalendar, WebhookDelivery } from '../../shared/contract.ts';
 import { bookAs, countRows, ELEVEN, INDIVIDUAL, makeApp, register, registerOwner, saveWeek, sessionOf, TEN, type TestApp } from './helpers.ts';
 
 let t: TestApp;
@@ -20,12 +21,15 @@ describe('the calendar of the owner', () => {
     expect(second.json()).toMatchObject({ slug: first.slug, format: 'group', capacity: 5 });
   });
 
-  it('an empty business name is none and registering again changes no calendar', async () => {
+  it('registering again renames the calendar only with a non-empty business name', async () => {
     const created = await register(t, '9210000001', { businessName: '   ' });
     expect(created.json()).toMatchObject({ calendar: { businessName: null, title: 'Ольга Смирнова' } });
+    const saved = (await saveWeek(t, sessionOf(created), { ...INDIVIDUAL, format: 'group', capacity: 5 })).json<OwnCalendar>();
     const again = await register(t, '+7 921 000-00-01', { businessName: 'Другое', timezone: 'Asia/Tokyo' });
     expect(again.statusCode).toBe(201);
-    expect(again.json()).toMatchObject({ calendar: { businessName: null, timezone: 'Europe/Moscow' } });
+    expect(again.json<Me>().calendar).toEqual({ ...saved, businessName: 'Другое', title: 'Другое' });
+    const empty = await register(t, '9210000001', { businessName: '' });
+    expect(empty.json<Me>().calendar).toEqual({ ...saved, businessName: 'Другое', title: 'Другое' });
   });
 
   it.each([
@@ -76,5 +80,21 @@ describe('the calendar of the owner', () => {
     }
     const response = await t.app.inject({ url: '/api/calendar/webhooks', cookies });
     expect(response.json()).toHaveLength(5);
+  });
+
+  it('a failed webhook stays first in the last five, however old it is', async () => {
+    const { cookies, slug } = await registerOwner(t, '9210000001');
+    for (let index = 0; index < 6; index += 1) {
+      await bookAs(t, slug, `921000001${index}`, new Date(Date.parse(TEN) + index * 3_600_000).toISOString());
+    }
+    t.db.prepare(`UPDATE webhook_outbox SET status = 'failed' WHERE seq = (SELECT MIN(seq) FROM webhook_outbox)`).run();
+    const list = (await t.app.inject({ url: '/api/calendar/webhooks', cookies })).json<WebhookDelivery[]>();
+    expect(list.map((item) => [item.status, item.payload.data.client.phone.slice(-1)])).toEqual([
+      ['failed', '0'],
+      ['pending', '5'],
+      ['pending', '4'],
+      ['pending', '3'],
+      ['pending', '2'],
+    ]);
   });
 });

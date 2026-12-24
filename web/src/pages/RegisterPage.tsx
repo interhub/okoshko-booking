@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import type { Me, RegisterInput } from '../../../shared/contract.ts';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { type Me, type RegisterInput, requestCodeSchema } from '../../../shared/contract.ts';
 import { api } from '../api/client.ts';
 import { useSession } from '../api/session.tsx';
 import { AuthLayout } from '../components/AuthLayout.tsx';
@@ -15,7 +15,8 @@ export function RegisterPage() {
   useTitle('Новый календарь');
   const { setMe } = useSession();
   const navigate = useNavigate();
-  const [values, setValues] = useState(EMPTY);
+  const { state } = useLocation();
+  const [values, setValues] = useState(() => ({ ...EMPTY, phone: requestCodeSchema.safeParse(state).data?.phone ?? '' }));
   const step = usePhoneStep(values.phone);
 
   const register = async (code: string) => {

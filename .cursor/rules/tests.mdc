@@ -9,9 +9,9 @@ alwaysApply: true
 ## Rules
 - Use a real database: `:memory:` for logic, a file in a temporary folder when two processes work with it.
 - Go through HTTP with `app.inject` for behaviour a person can see. Call a function directly for slot arithmetic.
-- Pass the clock in. Do not depend on the weekday or the hour of the run.
+- Pass the clock in. Only the race test runs on the real clock: it starts real servers and takes a free hour from their answer.
 - Name a test by the behaviour: "the ninth person is refused when the group has eight places".
-- Every limit has a test on both sides of it.
+- The limits of places, hours and the booking window have a test on both sides.
 
 ## Required tests
 - The race for the last places through two server processes on one file.
