@@ -1,0 +1,19 @@
+---
+description: What to test and how - real SQLite file, fixed clock, races through separate processes. Read before adding or changing a test
+globs: server/test/**/*.ts
+alwaysApply: false
+---
+
+# okoshko: tests
+
+## Rules
+- Use a real database: `:memory:` for logic, a file in a temporary folder when two processes work with it.
+- Go through HTTP with `app.inject` for behaviour a person can see. Call a function directly for slot arithmetic.
+- Pass the clock in. Do not depend on the weekday or the hour of the run.
+- Name a test by the behaviour: "the ninth person is refused when the group has eight places".
+- Every limit has a test on both sides of it.
+
+## Required tests
+- The race for the last places through two server processes on one file.
+- A cancelled place can be booked again.
+- A failed webhook is retried and does not block bookings.

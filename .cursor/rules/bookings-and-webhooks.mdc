@@ -1,0 +1,26 @@
+---
+description: How a booking takes a place and how its webhook leaves the system - the write lock, unique indexes, the outbox. Read before touching bookings, schedules or webhooks
+globs: server/src/bookings/**/*.ts,server/src/webhooks/**/*.ts,server/src/calendars/**/*.ts,server/src/db/**/*.ts
+alwaysApply: false
+---
+
+# okoshko: bookings and webhooks
+
+## How a booking works
+- `book` in `server/src/bookings/book.ts` runs inside `writeTransaction` from `server/src/db/open.ts`. The write lock is taken before the first read.
+- `takenPlaces` counts active bookings that overlap the hour, not only those with the same start: the owner can shift the schedule by half an hour.
+- `one_client_per_seat` and `one_seat_per_client` in `server/src/db/schema.ts` refuse a wrong row even if the code has a mistake.
+
+## How a webhook leaves
+- `enqueueBookingEvent` in `server/src/webhooks/outbox.ts` writes the event in the transaction of the booking.
+- The sender takes events with `claimDueEvent`, retries up to `MAX_ATTEMPTS` times and never holds a transaction while it waits for the network.
+- Delivery is at least once. The receiver drops repeats by the event id.
+
+## Rules for new code
+- Do not check for a free place outside `book`. A number shown on the page is only a hint.
+- Do not send HTTP from inside a transaction.
+- Every new write to `bookings` adds its event in the same transaction.
+
+## Traps
+- Trap: a booking before the change of the schedule keeps its old hour. Rule: compare by overlap, use `SLOT_MS`.
+- Trap: the hour skipped by the switch to summer time does not exist. Rule: get hours only from `slotsOfDay` in `server/src/calendars/slots.ts`.
