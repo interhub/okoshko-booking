@@ -1,7 +1,7 @@
 ---
 description: How a booking takes a place and how its webhook leaves the system - the write lock, unique indexes, the outbox. Read before touching bookings, schedules or webhooks
 globs: server/src/bookings/**/*.ts,server/src/webhooks/**/*.ts,server/src/calendars/**/*.ts,server/src/db/**/*.ts
-alwaysApply: false
+alwaysApply: true
 ---
 
 # okoshko: bookings and webhooks
