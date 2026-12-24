@@ -11,7 +11,7 @@ import { usePhoneStep } from '../components/usePhoneStep.ts';
 
 /** Only a path of this site: `//host` and `/\host` lead outside. */
 function localPath(next: string | null): string | null {
-  if (!next?.startsWith('/') || next.startsWith('//')) return null;
+  if (!next?.startsWith('/') || next.startsWith('//') || !URL.canParse(next, window.location.origin)) return null;
   return new URL(next, window.location.origin).origin === window.location.origin ? next : null;
 }
 

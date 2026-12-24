@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useSession } from '../api/session.tsx';
 
 export function SiteHeader() {
   const { me, signOut } = useSession();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const loginPath = pathname.startsWith('/c/') ? `/login?next=${encodeURIComponent(pathname)}` : '/login';
   const [hasFailed, setHasFailed] = useState(false);
@@ -12,8 +11,6 @@ export function SiteHeader() {
   const leave = async () => {
     try {
       await signOut();
-      setHasFailed(false);
-      void navigate('/');
     } catch {
       setHasFailed(true);
     }

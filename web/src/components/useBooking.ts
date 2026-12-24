@@ -4,6 +4,7 @@ import { ApiError, api, messageOf } from '../api/client.ts';
 import { useSession } from '../api/session.tsx';
 
 const LOST_SLOT_CODES: string[] = ['slot_full', 'slot_unavailable', 'already_booked'];
+const LOST_CONNECTION = 'Связь прервалась, запись могла сохраниться. Попробуйте ещё раз: второй записи на этот час не будет.';
 const EMPTY_CONTACT = { firstName: '', lastName: '', phone: '' };
 
 export interface Choice {
@@ -27,16 +28,18 @@ export function useBooking({ slug, reload, onRelease }: BookingOptions) {
   const [isSending, setIsSending] = useState(false);
   const [booked, setBooked] = useState<Choice | null>(null);
 
-  /** Rejects with everything except a lost slot, which is handled here. */
+  /** Rejects with everything except a lost slot and a lost connection, which are handled here. */
   const book = async (choice: Choice, withContact?: BookInput['contact']) => {
     try {
       await api.post(`/public/${slug}/bookings`, { startsAt: choice.startsAt, contact: withContact } satisfies BookInput);
     } catch (reason) {
-      if (!(reason instanceof ApiError) || !LOST_SLOT_CODES.includes(reason.code)) throw reason;
-      setError(reason.message);
+      if (!(reason instanceof ApiError)) throw reason;
+      const isOffline = reason.code === 'offline';
+      if (!isOffline && !LOST_SLOT_CODES.includes(reason.code)) throw reason;
+      setError(isOffline ? LOST_CONNECTION : reason.message);
       setIsCodeStep(false);
-      onRelease();
-      await reload();
+      if (!isOffline) onRelease();
+      await Promise.all([refresh(), reload()]);
       return;
     }
     setBooked(choice);

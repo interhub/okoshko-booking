@@ -10,7 +10,6 @@ interface Session {
   signOut: () => Promise<void>;
 }
 
-const SIGNED_OUT: Me = { person: null, calendar: null };
 const RETRY_MS = 3000;
 const SessionContext = createContext<Session | null>(null);
 
@@ -21,7 +20,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(() => api.get<Me>('/me').then(setMe, () => undefined), []);
   const signOut = useCallback(async () => {
     await api.post('/auth/logout');
-    setMe(SIGNED_OUT);
+    // A full load drops everything that belonged to this person.
+    window.location.assign('/');
   }, []);
   const session = useMemo<Session>(() => ({ me, setMe, refresh, signOut }), [me, refresh, signOut]);
 
@@ -35,17 +35,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         timer = setTimeout(ask, RETRY_MS);
       }
     };
-    void ask();
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const refreshWhenSeen = () => {
-      if (document.visibilityState === 'visible') void refresh();
+    // Another tab may have signed somebody else in.
+    const askWhenSeen = () => {
+      if (document.visibilityState !== 'visible') return;
+      clearTimeout(timer);
+      void ask();
     };
-    document.addEventListener('visibilitychange', refreshWhenSeen);
-    return () => document.removeEventListener('visibilitychange', refreshWhenSeen);
-  }, [refresh]);
+    void ask();
+    document.addEventListener('visibilitychange', askWhenSeen);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', askWhenSeen);
+    };
+  }, []);
 
   return <SessionContext value={session}>{children}</SessionContext>;
 }
