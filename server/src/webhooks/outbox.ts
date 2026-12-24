@@ -3,7 +3,8 @@ import type { BookingFormat, WebhookDelivery, WebhookPayload } from '../../../sh
 import { SLOT_MS } from '../calendars/slots.ts';
 import { type Db, writeTransaction } from '../db/open.ts';
 
-export const MAX_ATTEMPTS = 6;
+/** With the pauses below it is about 70 minutes of retries. */
+export const MAX_ATTEMPTS = 12;
 /** Another process may take the event again if this one dies while sending. */
 const LEASE_MS = 30_000;
 const FIRST_RETRY_MS = 2_000;
@@ -87,7 +88,7 @@ export function markDelivered(db: Db, eventId: string): void {
   db.prepare(`UPDATE webhook_outbox SET status = 'delivered', last_error = NULL WHERE event_id = ?`).run(eventId);
 }
 
-/** Pauses grow twice each time: 2, 4, 8, 16, 32 seconds. After the last attempt the event stays as failed. */
+/** Pauses grow twice each time: 2, 4, 8 seconds and up to 34 minutes. After the last attempt the event stays as failed. */
 export function markRefused(db: Db, event: DueEvent, reason: string, now: number): void {
   const status = event.attempts >= MAX_ATTEMPTS ? 'failed' : 'pending';
   const nextAttemptAt = now + FIRST_RETRY_MS * 2 ** (event.attempts - 1);
