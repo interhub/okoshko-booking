@@ -26,6 +26,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@fontsource/golos-text": "^5.3.1",
+    "@fontsource/oranienbaum": "^5.3.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/luxon": "^3.7.6",
     "@types/node": "^22.20.8",
