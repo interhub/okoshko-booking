@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import type { OwnCalendar } from '../../../shared/contract.ts';
-import { api, messageOf } from '../api/client.ts';
+import { ApiError, api, messageOf } from '../api/client.ts';
+import { useSession } from '../api/session.tsx';
 import { FormatChoice } from './FormatChoice.tsx';
 import { describeHours, type Draft, draftFrom, findProblem, toInput } from './scheduleDraft.ts';
 import { WorkingHours } from './WorkingHours.tsx';
@@ -13,6 +14,7 @@ interface ScheduleFormProps {
 type Status = { kind: 'idle' | 'sending' | 'saved' } | { kind: 'failed'; message: string };
 
 export function ScheduleForm({ calendar, onSaved }: ScheduleFormProps) {
+  const { refresh } = useSession();
   const [draft, setDraft] = useState(() => draftFrom(calendar));
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const problem = findProblem(draft);
@@ -32,6 +34,7 @@ export function ScheduleForm({ calendar, onSaved }: ScheduleFormProps) {
       setStatus({ kind: 'saved' });
     } catch (reason) {
       setStatus({ kind: 'failed', message: messageOf(reason) });
+      if (reason instanceof ApiError && reason.code === 'unauthorized') await refresh();
     }
   };
 

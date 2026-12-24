@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Me } from '../../../shared/contract.ts';
 import { ApiError, api } from './client.ts';
 
@@ -17,14 +17,12 @@ const SessionContext = createContext<Session | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
 
-  const session = useMemo<Session>(() => {
-    const refresh = () => api.get<Me>('/me').then(setMe, () => undefined);
-    const signOut = async () => {
-      await api.post('/auth/logout');
-      setMe(SIGNED_OUT);
-    };
-    return { me, setMe, refresh, signOut };
-  }, [me]);
+  const refresh = useCallback(() => api.get<Me>('/me').then(setMe, () => undefined), []);
+  const signOut = useCallback(async () => {
+    await api.post('/auth/logout');
+    setMe(SIGNED_OUT);
+  }, []);
+  const session = useMemo<Session>(() => ({ me, setMe, refresh, signOut }), [me, refresh, signOut]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;

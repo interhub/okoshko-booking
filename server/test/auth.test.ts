@@ -27,6 +27,15 @@ describe('signing in', () => {
     expect(response.json()).toEqual({ phone: '+79211234567' });
   });
 
+  it.each([
+    ['+8 921 123-45-67', '+79211234567'],
+    ['+81 90 1234-5678', '+819012345678'],
+    ['+34 612 345 678', '+34612345678'],
+  ])('%s becomes %s', async (raw, phone) => {
+    const response = await t.app.inject({ method: 'POST', url: '/api/auth/code', payload: { phone: raw } });
+    expect(response.json()).toEqual({ phone });
+  });
+
   it('a broken phone is refused', async () => {
     const response = await t.app.inject({ method: 'POST', url: '/api/auth/code', payload: { phone: '12345' } });
     expect(response.statusCode).toBe(400);

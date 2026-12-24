@@ -1,5 +1,5 @@
 import { type CalendarDay, type PublicCalendar, SLOT_MINUTES } from '../../../shared/contract.ts';
-import { longDate, timezoneName } from '../lib/format.ts';
+import { foreignTimezone, longDate } from '../lib/format.ts';
 import { BookingPanel } from './BookingPanel.tsx';
 import { DayStrip } from './DayStrip.tsx';
 import { HourWindow } from './HourWindow.tsx';
@@ -19,12 +19,13 @@ function CalendarIntro({ calendar }: { calendar: PublicCalendar }) {
   // After «до» the noun is in the genitive: «до 2 человек», «до 21 человека».
   const people = capacity % 10 === 1 && capacity % 100 !== 11 ? 'человека' : 'человек';
   const who = format === 'group' ? `Группа до ${capacity} ${people}, занятие ${SLOT_MINUTES} минут` : `Индивидуально, ${SLOT_MINUTES} минут`;
+  const city = foreignTimezone(timezone);
   return (
     <div className="wrap calendar-intro">
       <h1>{title}</h1>
       {ownerName !== title && <p className="calendar-owner">Ведёт {ownerName}</p>}
       <p>{who}</p>
-      {Intl.DateTimeFormat().resolvedOptions().timeZone !== timezone && <p>Часовой пояс: {timezoneName(timezone)}</p>}
+      {city && <p>Часовой пояс: {city}</p>}
     </div>
   );
 }

@@ -1,13 +1,20 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useSession } from '../api/session.tsx';
 
 export function SiteHeader() {
   const { me, signOut } = useSession();
   const navigate = useNavigate();
+  const [hasFailed, setHasFailed] = useState(false);
 
   const leave = async () => {
-    await signOut();
-    void navigate('/');
+    try {
+      await signOut();
+      setHasFailed(false);
+      void navigate('/');
+    } catch {
+      setHasFailed(true);
+    }
   };
 
   return (
@@ -21,7 +28,7 @@ export function SiteHeader() {
           {me.person && <Link to="/my">Мои записи</Link>}
           {me.person ? (
             <button type="button" onClick={leave}>
-              Выйти
+              {hasFailed ? 'Нет связи, выйти ещё раз' : 'Выйти'}
             </button>
           ) : (
             <Link to="/login">Войти</Link>

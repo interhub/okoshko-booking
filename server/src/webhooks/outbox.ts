@@ -37,7 +37,7 @@ const EVENT_SOURCE = `
   JOIN people p ON p.id = b.client_id
   WHERE b.id = ?`;
 
-/** An event waits while an earlier event of the same booking is undelivered: a cancellation never overtakes the booking. */
+/** An event waits while an earlier event of the same booking is being retried: a cancellation never overtakes the booking. */
 const NEXT_DUE = `
   SELECT event_id AS eventId, payload, attempts FROM webhook_outbox AS event
   WHERE status = 'pending' AND next_attempt_at <= ?
@@ -69,6 +69,14 @@ export function enqueueBookingEvent(db: Db, type: WebhookPayload['type'], bookin
     `INSERT INTO webhook_outbox (event_id, calendar_id, booking_id, payload, next_attempt_at, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
   ).run(payload.id, calendarId, bookingId, JSON.stringify(payload), now, now);
+}
+
+export function lastEventSeq(db: Db): number {
+  return db.prepare<[], { seq: number }>('SELECT COALESCE(MAX(seq), 0) AS seq FROM webhook_outbox').get()?.seq ?? 0;
+}
+
+export function dropEventsAfter(db: Db, seq: number): void {
+  db.prepare('DELETE FROM webhook_outbox WHERE seq > ?').run(seq);
 }
 
 /** Takes one due event and hides it from other processes for the time of sending. */

@@ -6,6 +6,7 @@ import { upcomingDays } from '../calendars/slots.ts';
 import { type Calendar, createCalendar, findCalendarByOwner, saveSchedule } from '../calendars/store.ts';
 import { type Db, writeTransaction } from '../db/open.ts';
 import { AppError } from '../lib/errors.ts';
+import { dropEventsAfter, lastEventSeq } from '../webhooks/outbox.ts';
 
 const TIMEZONE = 'Europe/Moscow';
 const GROUP_PLACES = 8;
@@ -140,12 +141,17 @@ function topUpTeacher(db: Db, owner: DemoOwner, now: number, clientId: string): 
   hoursFromTomorrow(calendar, now).some((startsAt) => tryToBook(db, calendar.slug, startsAt, now, clientId));
 }
 
-/** Safe to run at any time: it only adds what is missing in the future. */
-export function seedDemo(db: Db, now: number): void {
+/**
+ * Safe to run at any time: it only adds what is missing in the future.
+ * With `isAnnounced` false the invented bookings send no events, so a real external system hears only about real people.
+ */
+export function seedDemo(db: Db, now: number, isAnnounced: boolean): void {
   writeTransaction(db, () => {
+    const lastSeq = lastEventSeq(db);
     const annaId = ensurePerson(db, DEMO_CLIENT, now);
     const otherIds = OTHER_CLIENTS.map((person) => ensurePerson(db, person, now));
     topUpStudio(db, now, annaId, otherIds);
     for (const teacher of TEACHERS) topUpTeacher(db, teacher, now, annaId);
+    if (!isAnnounced) dropEventsAfter(db, lastSeq);
   });
 }

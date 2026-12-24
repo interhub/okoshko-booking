@@ -8,14 +8,14 @@ const SEED_PERIOD_MS = 24 * 60 * 60_000;
 
 const config = readConfig();
 const db = openDatabase(config.databaseFile);
-if (config.seedDemo) seedDemo(db, Date.now());
+if (config.seedDemo) seedDemo(db, Date.now(), config.isWebhookLocal);
 
 const app = await buildApp({ db, config });
 
 if (config.seedDemo) {
   setInterval(() => {
     try {
-      seedDemo(db, Date.now());
+      seedDemo(db, Date.now(), config.isWebhookLocal);
     } catch (error) {
       app.log.error(error);
     }

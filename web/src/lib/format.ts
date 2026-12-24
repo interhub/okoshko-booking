@@ -40,7 +40,12 @@ export function minutesToTime(minutes: number): string {
 }
 
 /** 'Europe/Moscow' -> «Москва» */
-export function timezoneName(timezone: string): string {
+function timezoneName(timezone: string): string {
   const parts = new Intl.DateTimeFormat('ru-RU', { timeZone: timezone, timeZoneName: 'shortGeneric' }).formatToParts();
   return parts.find(({ type }) => type === 'timeZoneName')?.value ?? timezone;
+}
+
+/** The city of the time when the person is in another time zone, otherwise null. */
+export function foreignTimezone(timezone: string): string | null {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone === timezone ? null : timezoneName(timezone);
 }

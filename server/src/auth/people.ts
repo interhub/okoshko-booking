@@ -16,6 +16,13 @@ export function findPersonById(db: Db, id: string): StoredPerson | null {
   return db.prepare<[string], StoredPerson>(`${SELECT} WHERE id = ?`).get(id) ?? null;
 }
 
+/** A client who has a calendar keeps the name on it: a booking elsewhere must not rename that calendar. */
+export function saveClient(db: Db, person: Person, now: number): string {
+  const known = findPersonByPhone(db, person.phone);
+  if (known && db.prepare('SELECT 1 FROM calendars WHERE owner_id = ?').get(known.id)) return known.id;
+  return savePerson(db, person, now);
+}
+
 /** Call only after the code from the phone is checked: the last confirmed name wins. Returns the person id. */
 export function savePerson(db: Db, person: Person, now: number): string {
   const row = db

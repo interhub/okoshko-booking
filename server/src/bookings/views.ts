@@ -3,8 +3,6 @@ import { localParts, SLOT_MS, upcomingDays } from '../calendars/slots.ts';
 import { type Calendar, titleOf } from '../calendars/store.ts';
 import type { Db } from '../db/open.ts';
 
-const CLIENT_LIST_LIMIT = 50;
-
 interface ClientRow {
   id: string;
   startsAt: number;
@@ -28,8 +26,7 @@ const CLIENT_BOOKINGS = `
 const CLIENT_ORDER = `
   ORDER BY (b.status = 'active' AND b.starts_at > ?) DESC,
            CASE WHEN b.status = 'active' AND b.starts_at > ? THEN b.starts_at END,
-           b.starts_at DESC
-  LIMIT ?`;
+           b.starts_at DESC`;
 
 function toClientBooking(row: ClientRow, now: number): ClientBooking {
   const { id, startsAt, status, slug, timezone, title, ownerName } = row;
@@ -46,8 +43,8 @@ function toClientBooking(row: ClientRow, now: number): ClientBooking {
 
 export function listClientBookings(db: Db, clientId: string, now: number): ClientBooking[] {
   return db
-    .prepare<[string, number, number, number], ClientRow>(`${CLIENT_BOOKINGS} ${CLIENT_ORDER}`)
-    .all(clientId, now, now, CLIENT_LIST_LIMIT)
+    .prepare<[string, number, number], ClientRow>(`${CLIENT_BOOKINGS} ${CLIENT_ORDER}`)
+    .all(clientId, now, now)
     .map((row) => toClientBooking(row, now));
 }
 
@@ -100,9 +97,8 @@ export function describePublicCalendar(db: Db, calendar: Calendar, slug: string,
        GROUP BY starts_at`,
     )
     .all(clientId, calendar.id, (starts[0] ?? now) - SLOT_MS, (starts.at(-1) ?? now) + SLOT_MS);
-  const takenAt = (startsAt: number): number =>
-    booked.filter((row) => Math.abs(row.startsAt - startsAt) < SLOT_MS).reduce((sum, row) => sum + row.taken, 0);
-  const own = new Set(booked.filter((row) => row.mine > 0).map((row) => row.startsAt));
+  const overlapping = (startsAt: number): TakenStart[] => booked.filter((row) => Math.abs(row.startsAt - startsAt) < SLOT_MS);
+  const takenAt = (startsAt: number): number => overlapping(startsAt).reduce((sum, row) => sum + row.taken, 0);
   return {
     slug,
     title: titleOf(calendar),
@@ -116,7 +112,7 @@ export function describePublicCalendar(db: Db, calendar: Calendar, slug: string,
         startsAt: new Date(startsAt).toISOString(),
         time,
         free: Math.max(0, calendar.capacity - takenAt(startsAt)),
-        mine: own.has(startsAt),
+        mine: overlapping(startsAt).some((row) => row.mine > 0),
       })),
     })),
   };

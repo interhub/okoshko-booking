@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { type BookInput, bookSchema } from '../../../shared/contract.ts';
 import type { AppContext } from '../app.ts';
 import { assertCode } from '../auth/codes.ts';
-import { savePerson } from '../auth/people.ts';
+import { saveClient } from '../auth/people.ts';
 import { currentPerson, openSession, requirePerson } from '../auth/sessions.ts';
 import { findCalendarBySlug } from '../calendars/store.ts';
 import { AppError } from '../lib/errors.ts';
@@ -19,7 +19,7 @@ function clientResolver(context: AppContext, request: FastifyRequest, contact: B
   assertCode(context.config, contact.code);
   const { firstName, lastName } = contact;
   const phone = normalizePhone(contact.phone);
-  return () => savePerson(context.db, { firstName, lastName, phone }, context.now());
+  return () => saveClient(context.db, { firstName, lastName, phone }, context.now());
 }
 
 export function registerBookingRoutes(app: FastifyInstance, context: AppContext): void {

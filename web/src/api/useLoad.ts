@@ -1,24 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api, messageOf } from './client.ts';
+import { useSession } from './session.tsx';
 
 interface Loaded<T> {
   path: string;
   data: T | null;
   error: string | null;
   isMissing: boolean;
+  isSignedOut: boolean;
 }
 
 async function load<T>(path: string): Promise<Loaded<T>> {
   try {
-    return { path, data: await api.get<T>(path), error: null, isMissing: false };
+    return { path, data: await api.get<T>(path), error: null, isMissing: false, isSignedOut: false };
   } catch (error) {
-    const isMissing = error instanceof ApiError && error.code === 'not_found';
-    return { path, data: null, error: messageOf(error), isMissing };
+    const code = error instanceof ApiError ? error.code : null;
+    return { path, data: null, error: messageOf(error), isMissing: code === 'not_found', isSignedOut: code === 'unauthorized' };
   }
 }
 
-/** Loads a path and keeps the previous data on screen while `reload` works. */
+/** Loads a path and keeps the previous data on screen while `reload` works. A lost session leads the page to the sign-in. */
 export function useLoad<T>(path: string) {
+  const { refresh } = useSession();
   const [loaded, setLoaded] = useState<Loaded<T> | null>(null);
   const reload = useCallback(async () => setLoaded(await load<T>(path)), [path]);
 
@@ -31,6 +34,11 @@ export function useLoad<T>(path: string) {
       isActual = false;
     };
   }, [path]);
+
+  const isSignedOut = loaded?.isSignedOut ?? false;
+  useEffect(() => {
+    if (isSignedOut) void refresh();
+  }, [isSignedOut, refresh]);
 
   const current = loaded?.path === path ? loaded : null;
   return { data: current?.data ?? null, error: current?.error ?? null, isMissing: current?.isMissing ?? false, reload };

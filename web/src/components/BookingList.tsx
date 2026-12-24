@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import type { ClientBooking } from '../../../shared/contract.ts';
-import { longDate } from '../lib/format.ts';
+import { foreignTimezone, longDate } from '../lib/format.ts';
 
 const PAGE_SIZE = 12;
 
@@ -32,6 +32,18 @@ function CancelControl({ isSending, onCancel }: CancelControlProps) {
   );
 }
 
+function When({ booking }: { booking: ClientBooking }) {
+  const city = foreignTimezone(booking.timezone);
+  return (
+    <>
+      <p className="my-when">
+        {longDate(booking.date)}, {booking.time}
+      </p>
+      {city && <p className="muted">Часовой пояс: {city}</p>}
+    </>
+  );
+}
+
 interface BookingListProps {
   bookings: ClientBooking[];
   sendingId?: string | null;
@@ -46,9 +58,7 @@ export function BookingList({ bookings, sendingId, onCancel }: BookingListProps)
       <ul className="my-list">
         {bookings.slice(0, limit).map((booking) => (
           <li key={booking.id} className="my-row">
-            <p className="my-when">
-              {longDate(booking.date)}, {booking.time}
-            </p>
+            <When booking={booking} />
             <Link className="my-title" to={`/c/${booking.calendar.slug}`}>
               {booking.calendar.title}
             </Link>

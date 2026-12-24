@@ -40,7 +40,10 @@ function CalendarScreen({ slug }: { slug: string }) {
   };
 
   const renderBody = () => {
-    if (booking.booked) return <BookingDone booked={booking.booked} title={data?.title ?? null} onMore={booking.closeBooked} />;
+    if (booking.booked) {
+      const { title = null, timezone = null } = data ?? {};
+      return <BookingDone booked={booking.booked} title={title} timezone={timezone} onMore={booking.closeBooked} />;
+    }
     if (isMissing) {
       return (
         <div className="wrap">

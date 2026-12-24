@@ -9,7 +9,7 @@ import { createCalendar, findCalendarByOwner, saveSchedule } from '../src/calend
 import { readConfig } from '../src/config.ts';
 import { type Db, openDatabase } from '../src/db/open.ts';
 import { registerExternalSystem } from '../src/webhooks/external-system.ts';
-import { MAX_ATTEMPTS, recentDeliveries } from '../src/webhooks/outbox.ts';
+import { claimDueEvent, MAX_ATTEMPTS, recentDeliveries } from '../src/webhooks/outbox.ts';
 import { startWebhookSender } from '../src/webhooks/sender.ts';
 import { isValidSignature, sign } from '../src/webhooks/signature.ts';
 
@@ -133,7 +133,7 @@ describe('sender', () => {
     expect(deliveries(db, calendarId)[0]).toMatchObject({ status: 'delivered', attempts: 4 });
   });
 
-  it('500: after six refusals the event is failed and is not sent again', async () => {
+  it('500: after the last attempt the event is failed and is not sent again', async () => {
     const { db, clock, calendarId } = setup();
     const receiver = await startReceiver(reply(500));
     const { sender } = startSender(db, receiver.url, clock);
@@ -169,6 +169,14 @@ describe('sender', () => {
     await sender.drain();
     expect(receiver.received).toHaveLength(0);
     expect(lines).toHaveLength(0);
+  });
+
+  it('an event taken by one process is hidden from the other until the lease ends', () => {
+    const { db } = setup();
+    const first = claimDueEvent(db, START);
+    expect(first?.attempts).toBe(1);
+    expect(claimDueEvent(db, START + 29_000)).toBeNull();
+    expect(claimDueEvent(db, START + 30_000)).toMatchObject({ eventId: first?.eventId, attempts: 2 });
   });
 
   it('a cancellation is not sent before the creation is delivered', async () => {

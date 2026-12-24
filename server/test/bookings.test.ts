@@ -117,7 +117,7 @@ describe('booking by link', () => {
     expect(response.json()).toMatchObject({ error: { code: 'too_late' } });
   });
 
-  it('upcoming bookings go first by time, then the rest newest first, at most 50', async () => {
+  it('upcoming bookings go first by time, then all the rest newest first', async () => {
     const { slug } = await registerOwner(t, '9210000001');
     const booked = await bookAs(t, slug, '9210000002', ELEVEN);
     const cookies = sessionOf(booked);
@@ -126,12 +126,12 @@ describe('booking by link', () => {
       `INSERT INTO bookings (id, calendar_id, client_id, starts_at, seat_no, status, created_at)
        SELECT ?, calendar_id, client_id, ?, 1, 'cancelled', 0 FROM bookings LIMIT 1`,
     );
-    for (let index = 0; index < 49; index += 1) insert.run(`old${index}`, Date.parse(TEN) + (index + 2) * 3_600_000);
+    for (let index = 0; index < 60; index += 1) insert.run(`old${index}`, Date.parse(TEN) + (index + 2) * 3_600_000);
     const list = await myList(cookies);
-    expect(list).toHaveLength(50);
-    expect(list.slice(0, 3).map((item) => item.id)).toEqual([expect.any(String), booked.json<ClientBooking>().id, 'old48']);
+    expect(list).toHaveLength(62);
+    expect(list.slice(0, 3).map((item) => item.id)).toEqual([expect.any(String), booked.json<ClientBooking>().id, 'old59']);
     expect(list[0]?.startsAt).toBe(TEN);
-    expect(list.at(-1)?.id).toBe('old1');
+    expect(list.at(-1)?.id).toBe('old0');
   });
 
   it.each([
@@ -157,6 +157,29 @@ describe('booking by link', () => {
     expect(await slotAt(slug, '2027-01-11T09:30:00.000Z')).toMatchObject({ free: 1 });
     const response = await bookAs(t, slug, '9210000003', '2027-01-11T07:30:00.000Z');
     expect(response.json()).toMatchObject({ error: { code: 'slot_full' } });
+  });
+
+  it('after a shift by half an hour the same person cannot take the overlapping hour of a group', async () => {
+    const group = { ...INDIVIDUAL, format: 'group' as const, capacity: 3 };
+    const { cookies, slug } = await registerOwner(t, '9210000001', group);
+    const client = sessionOf(await bookAs(t, slug, '9210000002', ELEVEN));
+    const workingDays = group.workingDays.map((day) => ({ ...day, startMinute: 630 }));
+    await saveWeek(t, cookies, { ...group, workingDays });
+    const again = await bookAs(t, slug, '9210000002', '2027-01-11T08:30:00.000Z');
+    expect(again.json()).toMatchObject({ error: { code: 'already_booked' } });
+    const page = await t.app.inject({ url: `/api/public/${slug}`, cookies: client });
+    const mine = page.json<PublicCalendar>().days[0]?.slots.filter((slot) => slot.mine);
+    expect(mine?.map((slot) => slot.time)).toEqual(['10:30', '11:30']);
+  });
+
+  it('an owner without a business name books elsewhere and the calendar keeps its title', async () => {
+    const own = await registerOwner(t, '9210000001');
+    const other = await registerOwner(t, '9210000002');
+    const payload = { startsAt: TEN, contact: contactOf('9210000001', 'Оля') };
+    const booked = await t.app.inject({ method: 'POST', url: `/api/public/${other.slug}/bookings`, payload });
+    expect(booked.statusCode).toBe(201);
+    const page = await t.app.inject({ url: `/api/public/${own.slug}` });
+    expect(page.json<PublicCalendar>().title).toBe('Ольга Смирнова');
   });
 
   it.each([

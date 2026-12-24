@@ -12,7 +12,8 @@ const OVERLAPPING = `
   WHERE calendar_id = ? AND status = 'active' AND starts_at > ? AND starts_at < ?`;
 
 const ALREADY_BOOKED = `
-  SELECT 1 FROM bookings WHERE calendar_id = ? AND starts_at = ? AND client_id = ? AND status = 'active'`;
+  SELECT 1 FROM bookings
+  WHERE calendar_id = ? AND client_id = ? AND status = 'active' AND starts_at > ? AND starts_at < ?`;
 
 const TAKEN_SEATS = `
   SELECT seat_no AS seat FROM bookings
@@ -33,7 +34,7 @@ function assertPlaceIsFree(db: Db, calendar: Calendar, clientId: string, startsA
   if (!isBookable(startsAt, calendar.workingDays, calendar.timezone, now)) {
     throw new AppError('slot_unavailable', 'Это время уже недоступно. Выберите другое.');
   }
-  if (db.prepare(ALREADY_BOOKED).get(calendar.id, startsAt, clientId)) {
+  if (db.prepare(ALREADY_BOOKED).get(calendar.id, clientId, startsAt - SLOT_MS, startsAt + SLOT_MS)) {
     throw new AppError('already_booked', 'Вы уже записаны на это время.');
   }
   if (takenPlaces(db, calendar.id, startsAt) >= calendar.capacity) {

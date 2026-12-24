@@ -1,17 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
-import { longDate } from '../lib/format.ts';
+import { foreignTimezone, longDate } from '../lib/format.ts';
 import type { Choice } from './useBooking.ts';
 
 interface BookingDoneProps {
   booked: Choice;
   title: string | null;
+  timezone: string | null;
   onMore: () => void;
 }
 
-export function BookingDone({ booked, title, onMore }: BookingDoneProps) {
+export function BookingDone({ booked, title, timezone, onMore }: BookingDoneProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
+
+  const city = timezone && foreignTimezone(timezone);
 
   return (
     <section className="wrap booking-done reveal">
@@ -22,6 +25,7 @@ export function BookingDone({ booked, title, onMore }: BookingDoneProps) {
         <p className="booking-done-time">
           {longDate(booked.date)}, {booked.time}
         </p>
+        {city && <p>Часовой пояс: {city}</p>}
         {title && <p>{title}</p>}
         <Link className="btn" to="/my">
           Мои записи

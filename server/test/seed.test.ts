@@ -39,7 +39,7 @@ function annaBooking(db: Db, slug: string) {
 
 function seeded(): Db {
   const db = openDatabase(':memory:');
-  seedDemo(db, NOW);
+  seedDemo(db, NOW, true);
   return db;
 }
 
@@ -62,10 +62,10 @@ describe('seedDemo', () => {
   it('twice in a row changes nothing, seven days later adds new bookings', () => {
     const db = seeded();
     const first = dump(db);
-    seedDemo(db, NOW);
+    seedDemo(db, NOW, true);
     expect(dump(db)).toEqual(first);
     const later = NOW + 7 * DAY;
-    seedDemo(db, later);
+    seedDemo(db, later, true);
     expect(counts(db)[3]).toBeGreaterThan(first[3]?.length ?? 0);
     expect(studioHours(db, later).map((hour) => hour.people)).toEqual([...TODAY, ...FROM_TOMORROW]);
   });
@@ -74,7 +74,7 @@ describe('seedDemo', () => {
     const db = seeded();
     for (let day = 1; day <= 14; day += 1) {
       const now = NOW + day * DAY;
-      seedDemo(db, now);
+      seedDemo(db, now, true);
       // 21:00 UTC of this date is the start of tomorrow in Moscow.
       const tomorrow = Math.floor(now / DAY) * DAY + 21 * 3_600_000;
       const nearest = studioHours(db, now).find((hour) => hour.startsAt >= tomorrow);
@@ -89,9 +89,20 @@ describe('seedDemo', () => {
     cancel(db, vocal.id, vocal.clientId, NOW);
     const stranger = savePerson(db, { firstName: 'Иван', lastName: 'Петров', phone: '+79215550000' }, NOW);
     book(db, 'oleg-vokal', vocal.startsAt, NOW, () => stranger);
-    seedDemo(db, NOW);
+    seedDemo(db, NOW, true);
     const [moved] = annaBooking(db, 'oleg-vokal');
     expect(moved?.startsAt).toBeGreaterThan(vocal.startsAt);
+  });
+
+  it('sends nothing about invented people to a real external system', () => {
+    const db = openDatabase(':memory:');
+    seedDemo(db, NOW, false);
+    expect(counts(db)[3]).toBeGreaterThan(0);
+    expect(counts(db)[4]).toBe(0);
+    const person = savePerson(db, { firstName: 'Иван', lastName: 'Петров', phone: '+79215550000' }, NOW);
+    book(db, 'polden-bachata', Date.parse('2026-03-14T08:00:00Z'), NOW, () => person);
+    seedDemo(db, NOW, false);
+    expect(counts(db)[4]).toBe(1);
   });
 
   it('leaves real people, their bookings and a changed demo calendar as they are', () => {
@@ -99,7 +110,7 @@ describe('seedDemo', () => {
     savePerson(db, { firstName: 'Анюта', lastName: 'Соколова', phone: ANNA }, NOW);
     db.prepare(`UPDATE calendars SET capacity = 4 WHERE slug = 'polden-bachata'`).run();
     const later = NOW + 7 * DAY;
-    seedDemo(db, later);
+    seedDemo(db, later, true);
     expect(db.prepare('SELECT first_name AS name FROM people WHERE phone = ?').get(ANNA)).toEqual({ name: 'Анюта' });
     expect(db.prepare(`SELECT capacity FROM calendars WHERE slug = 'polden-bachata'`).get()).toEqual({ capacity: 4 });
     expect(studioHours(db, later).map((hour) => hour.people)).toEqual(
