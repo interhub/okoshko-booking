@@ -6,7 +6,7 @@ import { groupByDay, groupByHour, type Hour } from './groupBookings.ts';
 import { LoadError } from './LoadError.tsx';
 import { useRefresh } from './useRefresh.ts';
 
-const HOURS_PER_PAGE = 12;
+const HOURS_PER_PAGE = 6;
 
 function HourRow({ hour, calendar }: { hour: Hour; calendar: OwnCalendar }) {
   return (

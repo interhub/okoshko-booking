@@ -39,10 +39,24 @@ export function minutesToTime(minutes: number): string {
   return `${hours}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
-/** 'Europe/Moscow' -> «Москва» */
+/** Browsers do not always know these names in Russian. */
+const RUSSIAN_CITIES: Record<string, string> = {
+  'Europe/Kaliningrad': 'Калининград',
+  'Europe/Moscow': 'Москва',
+  'Europe/Samara': 'Самара',
+  'Asia/Yekaterinburg': 'Екатеринбург',
+  'Asia/Omsk': 'Омск',
+  'Asia/Novosibirsk': 'Новосибирск',
+  'Asia/Krasnoyarsk': 'Красноярск',
+  'Asia/Irkutsk': 'Иркутск',
+  'Asia/Yakutsk': 'Якутск',
+  'Asia/Vladivostok': 'Владивосток',
+};
+
+/** 'Europe/Moscow' -> «Москва», 'Europe/Madrid' -> «Испания» or the closest name the browser has. */
 function timezoneName(timezone: string): string {
   const parts = new Intl.DateTimeFormat('ru-RU', { timeZone: timezone, timeZoneName: 'shortGeneric' }).formatToParts();
-  return parts.find(({ type }) => type === 'timeZoneName')?.value ?? timezone;
+  return RUSSIAN_CITIES[timezone] ?? parts.find(({ type }) => type === 'timeZoneName')?.value ?? timezone;
 }
 
 /** The city of the time when the person is in another time zone, otherwise null. */

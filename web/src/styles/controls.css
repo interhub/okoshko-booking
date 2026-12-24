@@ -110,6 +110,11 @@
   color: var(--ink-soft);
 }
 
+.loading h1 {
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
 .site-header {
   display: flex;
   align-items: center;
@@ -130,7 +135,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0 18px;
+  gap: 0 14px;
 }
 
 .site-nav a,

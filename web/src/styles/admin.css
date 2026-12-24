@@ -93,7 +93,7 @@
 
 .weekdays {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
 }
 
@@ -224,8 +224,8 @@
 @media (min-width: 900px) {
   .admin-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas: 'schedule link' 'schedule bookings' 'schedule log' 'schedule .';
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'schedule link' 'schedule bookings' 'log bookings';
     align-items: start;
   }
 

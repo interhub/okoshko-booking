@@ -24,7 +24,7 @@ export function SiteHeader() {
       </Link>
       {me && (
         <nav className="site-nav" aria-label="Кабинет">
-          {me.calendar && <Link to="/admin">Мой календарь</Link>}
+          {me.calendar && <Link to="/admin">Календарь</Link>}
           {me.person && <Link to="/my">Мои записи</Link>}
           {me.person ? (
             <button type="button" onClick={leave}>

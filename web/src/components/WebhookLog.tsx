@@ -40,7 +40,7 @@ export function WebhookLog() {
   const { isBusy, refresh } = useRefresh(reload);
 
   return (
-    <details className="admin-panel admin-log">
+    <details className="admin-panel admin-log" open>
       <summary>Что ушло во внешнюю систему</summary>
       {error && <LoadError message={error} onRetry={() => void refresh()} />}
       {!error && !data && <p className="muted">Загружаем события…</p>}
