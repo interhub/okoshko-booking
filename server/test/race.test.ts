@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ClientBooking, ErrorBody, OwnCalendar, PublicCalendar } from '../../shared/contract.ts';
 import { openDatabase } from '../src/db/open.ts';
 
@@ -32,7 +32,8 @@ async function startServer(): Promise<string> {
   const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATABASE_FILE: databaseFile, SEED_DEMO: 'false' };
   processes.push(spawn(process.execPath, ['server/src/main.ts'], { env, stdio: 'ignore' }));
   const address = `http://127.0.0.1:${port}`;
-  await expect.poll(() => fetch(`${address}/api/health`).then((res) => res.status, () => 0), { timeout: 15_000 }).toBe(200);
+  const isReady = async () => expect((await fetch(`${address}/api/health`)).status).toBe(200);
+  await vi.waitFor(isReady, { timeout: 15_000, interval: 100 });
   return address;
 }
 
