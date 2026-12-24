@@ -1,0 +1,5 @@
+photo.jpg
+Author: Kyle Hinkson
+Licence: Unsplash License, https://unsplash.com/license
+Source: https://unsplash.com/photos/a-group-of-diverse-people-smiling-and-dancing-together-0l9dwqTTu2A
+Changes: cropped, resized, warm grading

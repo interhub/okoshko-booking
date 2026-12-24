@@ -1,0 +1,235 @@
+.admin-screen {
+  min-height: 100dvh;
+  padding-bottom: 32px;
+}
+
+.admin-screen h1 {
+  margin-top: 6px;
+}
+
+.admin-screen .loading {
+  color: var(--ink);
+}
+
+.admin-title {
+  margin-top: 6px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'link' 'schedule' 'bookings' 'log';
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.admin-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 22px 16px 26px;
+  background: var(--trim);
+  box-shadow: var(--sun);
+}
+
+.admin-link {
+  grid-area: link;
+}
+
+.admin-schedule {
+  grid-area: schedule;
+}
+
+.admin-bookings {
+  grid-area: bookings;
+}
+
+.admin-log {
+  display: block;
+  grid-area: log;
+}
+
+.admin-invite {
+  max-width: 440px;
+  margin-top: 20px;
+}
+
+.admin-screen fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+.admin-screen legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.admin-screen legend::first-letter {
+  text-transform: uppercase;
+}
+
+.schedule-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+
+.choice input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--paint);
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 2px;
+}
+
+.weekday {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: var(--touch);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  background: var(--paper);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.weekday[aria-pressed='true'] {
+  border-color: var(--paint);
+  background: var(--paint);
+  color: var(--trim);
+  font-weight: 600;
+}
+
+.schedule-summary {
+  font-weight: 500;
+}
+
+.saved-note {
+  font-weight: 600;
+  text-align: center;
+}
+
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-panel .wrap {
+  padding-inline: 0;
+}
+
+.admin-panel .wrap .loading {
+  padding: 0;
+}
+
+.admin-panel .wrap .btn {
+  margin-top: 10px;
+}
+
+.admin-bookings h3 {
+  margin: 6px 0;
+  font-size: 22px;
+}
+
+.booking-hour {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--trim-edge);
+}
+
+.booking-time {
+  padding-top: 10px;
+  font: 400 24px/1.1 var(--serif);
+}
+
+.booking-time span {
+  display: block;
+  font: 400 13px/1.4 var(--sans);
+}
+
+.booking-hour li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.booking-hour a,
+.admin-screen summary {
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booking-hour a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-screen summary {
+  padding-block: 12px;
+}
+
+.admin-log[open] > summary {
+  margin-bottom: 10px;
+}
+
+.admin-log > :not(summary) {
+  margin-bottom: 12px;
+}
+
+.delivery {
+  padding: 10px 0;
+  border-top: 1px solid var(--trim-edge);
+  overflow-wrap: anywhere;
+}
+
+.delivery pre {
+  padding: 10px;
+  border: 1px solid var(--trim-edge);
+  background: var(--paper);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+@media (min-width: 900px) {
+  .admin-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: 'schedule link' 'schedule bookings' 'schedule log' 'schedule .';
+    align-items: start;
+  }
+
+  .admin-panel {
+    padding: 26px 24px 28px;
+  }
+}

@@ -1,0 +1,72 @@
+.my-heading {
+  padding-block: 6px 18px;
+}
+
+.my-page {
+  padding-block: 16px 32px;
+}
+
+.my-page > .my-freed:not(:empty) {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.my-list {
+  display: grid;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+
+.my-row {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 16px;
+  border-bottom: 4px solid var(--trim-edge);
+  background: var(--paper);
+  box-shadow: var(--sun);
+}
+
+.my-when {
+  font: 400 24px/1.15 var(--serif);
+}
+
+.my-title {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.my-cancelled {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.my-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.my-confirm p {
+  width: 100%;
+  font-weight: 600;
+}
+
+.my-past {
+  margin-top: 24px;
+}
+
+.my-past summary {
+  min-height: 48px;
+  padding-block: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.my-page > .wrap {
+  padding-inline: 0;
+}

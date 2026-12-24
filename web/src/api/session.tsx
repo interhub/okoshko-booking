@@ -1,0 +1,51 @@
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import type { Me } from '../../../shared/contract.ts';
+import { ApiError, api } from './client.ts';
+
+interface Session {
+  /** Null until the first answer of the server. */
+  me: Me | null;
+  setMe: (me: Me) => void;
+  refresh: () => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+const SIGNED_OUT: Me = { person: null, calendar: null };
+const RETRY_MS = 3000;
+const SessionContext = createContext<Session | null>(null);
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [me, setMe] = useState<Me | null>(null);
+
+  const session = useMemo<Session>(() => {
+    const refresh = () => api.get<Me>('/me').then(setMe, () => undefined);
+    const signOut = async () => {
+      await api.post('/auth/logout');
+      setMe(SIGNED_OUT);
+    };
+    return { me, setMe, refresh, signOut };
+  }, [me]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const ask = async () => {
+      try {
+        setMe(await api.get<Me>('/me'));
+      } catch (error) {
+        // Without a connection nobody knows who this is, so the person must not look signed out.
+        if (error instanceof ApiError && error.code === 'offline') timer = setTimeout(ask, RETRY_MS);
+        else setMe(SIGNED_OUT);
+      }
+    };
+    void ask();
+    return () => clearTimeout(timer);
+  }, []);
+
+  return <SessionContext value={session}>{children}</SessionContext>;
+}
+
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error('useSession needs SessionProvider above it');
+  return session;
+}

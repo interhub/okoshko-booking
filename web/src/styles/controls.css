@@ -1,0 +1,148 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--paint);
+  box-shadow: var(--sun);
+  color: var(--trim);
+  font: 600 17px/1.2 var(--sans);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--paint-deep);
+}
+
+.btn:disabled {
+  background: var(--ink-soft);
+  cursor: progress;
+}
+
+.btn-plain {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid var(--ink-soft);
+  background: var(--paper);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.btn-plain:hover {
+  border-color: var(--ink);
+  background: var(--lamp);
+}
+
+.link-button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 12px;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.field input::placeholder {
+  color: var(--ink-soft);
+}
+
+.field-hint {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.code-input input {
+  max-width: 180px;
+  font-size: 24px;
+  letter-spacing: 0.3em;
+}
+
+.notice-error {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--alarm);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--alarm);
+  font-weight: 500;
+}
+
+.loading {
+  padding: 48px 0;
+  color: var(--ink-soft);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px 4px;
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font: 400 26px/1 var(--serif);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 18px;
+}
+
+.site-nav a,
+.site-nav button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}

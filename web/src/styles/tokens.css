@@ -1,0 +1,31 @@
+:root {
+  --wall: oklch(0.795 0.128 78);
+  --wall-shade: oklch(0.63 0.115 66);
+  --trim: oklch(0.968 0.008 85);
+  --trim-edge: oklch(0.875 0.018 80);
+  --paper: oklch(0.99 0.004 85);
+  --ink: oklch(0.255 0.035 245);
+  --ink-soft: oklch(0.42 0.035 245);
+  --paint: oklch(0.385 0.078 232);
+  --paint-deep: oklch(0.3 0.065 232);
+  --lamp: oklch(0.955 0.072 94);
+  --blind: oklch(0.845 0.018 235);
+  --blind-line: oklch(0.775 0.022 235);
+  --alarm: oklch(0.43 0.15 27);
+
+  --serif: 'Oranienbaum', 'Times New Roman', serif;
+  --sans: 'Golos Text', system-ui, sans-serif;
+
+  --sun: 0 5px 0 oklch(0.45 0.09 62 / 0.28);
+  --sun-low: 0 1px 0 oklch(0.45 0.09 62 / 0.28);
+  --radius: 2px;
+  --page: 1184px;
+  --gutter: 16px;
+  --touch: 52px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gutter: 32px;
+  }
+}

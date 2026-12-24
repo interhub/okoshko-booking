@@ -1,0 +1,60 @@
+/* All movement of the site. Without this file every screen works the same, only still. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn {
+  transition:
+    transform 0.16s ease-out,
+    box-shadow 0.16s ease-out,
+    background-color 0.16s;
+}
+
+.btn:active:not(:disabled) {
+  box-shadow: var(--sun-low);
+  transform: translateY(4px);
+}
+
+.btn-plain:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+/* The blind comes down to its place when the day opens. */
+.window-blind {
+  transform-origin: top;
+  animation: blind-down 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--order, 0) * 35ms);
+}
+
+.window-leaf {
+  transition:
+    transform 0.35s var(--ease-out),
+    opacity 0.2s;
+}
+
+.reveal {
+  animation: reveal 0.35s var(--ease-out) both;
+}
+
+@keyframes blind-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,247 @@
+.calendar-page {
+  min-height: 100dvh;
+}
+
+.calendar-intro {
+  display: grid;
+  gap: 6px;
+  padding-block: 6px 16px;
+}
+
+.calendar-intro h1,
+.booking-done p {
+  overflow-wrap: anywhere;
+}
+
+.calendar-owner {
+  font-weight: 600;
+}
+
+.calendar-empty {
+  padding-top: 20px;
+  font-weight: 600;
+}
+
+.calendar-layout {
+  max-width: var(--page);
+  margin: 0 auto;
+}
+
+.facade {
+  min-width: 0;
+  padding: 22px 16px 30px;
+  border: 0;
+}
+
+.facade legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  font: 400 28px/1.1 var(--serif);
+}
+
+.facade-hint {
+  clear: both;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.facade-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 18px;
+}
+
+.hour {
+  position: relative;
+  display: block;
+}
+
+.hour input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hour-pane {
+  --text-room: 50px;
+
+  position: relative;
+  display: block;
+  height: 118px;
+  border: 6px solid var(--trim);
+  background: var(--lamp);
+  box-shadow: var(--sun);
+  cursor: pointer;
+}
+
+/* The sill. */
+.hour-pane::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  bottom: -14px;
+  left: -12px;
+  height: 8px;
+  border-bottom: 3px solid var(--trim-edge);
+  background: var(--trim);
+  box-shadow: var(--sun);
+}
+
+.window-blind {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc((100% - var(--text-room)) * var(--taken) / 100);
+  border-bottom: 2px solid var(--ink-soft);
+  background: repeating-linear-gradient(to bottom, var(--blind) 0 5px, var(--blind-line) 5px 6px);
+}
+
+.hour-text {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  text-align: center;
+}
+
+.hour-time {
+  display: block;
+  font: 400 29px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+
+.hour-state {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.window-leaf {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 13px;
+  border: 3px solid var(--trim);
+  background: var(--blind);
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hour-leaf-left {
+  right: calc(100% + 5px);
+  transform-origin: right;
+}
+
+.hour-leaf-right {
+  left: calc(100% + 5px);
+  transform-origin: left;
+}
+
+.hour input:checked + .hour-pane {
+  background: var(--paint);
+  color: var(--trim);
+}
+
+.hour input:checked + .hour-pane .window-blind {
+  display: none;
+}
+
+.hour input:checked + .hour-pane .window-leaf {
+  opacity: 1;
+}
+
+.hour input:checked + .hour-pane .hour-leaf-left {
+  transform: scaleX(1) skewY(9deg);
+}
+
+.hour input:checked + .hour-pane .hour-leaf-right {
+  transform: scaleX(1) skewY(-9deg);
+}
+
+.hour input:checked + .hour-pane .hour-state,
+.hour-last .hour-state {
+  font-weight: 600;
+}
+
+.hour input:focus-visible + .hour-pane {
+  outline: 3px solid var(--ink);
+  outline-offset: 8px;
+}
+
+.hour-full .hour-pane {
+  box-shadow: none;
+  cursor: default;
+}
+
+/* A full hour is covered completely, the others keep the digits clear. */
+.hour-full .window-blind {
+  height: 100%;
+  border-bottom: 0;
+}
+
+.hour-full .hour-text {
+  right: 5px;
+  bottom: 14px;
+  left: 5px;
+  padding: 6px 0 5px;
+  background: var(--trim);
+  color: var(--ink-soft);
+}
+
+.hour-full .hour-time {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.hour-mine .hour-pane {
+  border-color: var(--paint);
+  cursor: default;
+}
+
+.hour-mine .hour-state {
+  color: var(--paint);
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .calendar-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 28px;
+    padding-block: 4px 18px;
+  }
+
+  .calendar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 396px;
+    align-items: start;
+    gap: 40px;
+    padding: 0 32px 32px;
+  }
+
+  .facade {
+    padding: 26px 14px 16px 6px;
+  }
+
+  .facade-grid {
+    gap: 42px 44px;
+  }
+
+  .hour-pane {
+    --text-room: 60px;
+
+    height: 146px;
+  }
+
+  .hour-time {
+    font-size: 34px;
+  }
+
+  .hour-state {
+    font-size: 14px;
+  }
+}

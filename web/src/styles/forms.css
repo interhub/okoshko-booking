@@ -1,0 +1,39 @@
+.auth-screen {
+  min-height: 100dvh;
+  padding-bottom: 40px;
+}
+
+.auth-panel {
+  display: grid;
+  gap: 18px;
+  max-width: 440px;
+  margin: 18px auto 0;
+  padding: 24px var(--gutter) 28px;
+  background: var(--trim);
+  box-shadow: var(--sun);
+}
+
+.auth-panel h1 {
+  font-size: 38px;
+}
+
+.auth-form,
+.code-form {
+  display: grid;
+  gap: 14px;
+}
+
+.auth-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 900px) {
+  .auth-panel {
+    margin-top: 40px;
+    padding-inline: 28px;
+  }
+}

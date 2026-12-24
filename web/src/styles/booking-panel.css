@@ -1,0 +1,56 @@
+.booking-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 24px 16px 32px;
+  background: var(--trim);
+}
+
+.booking-panel .btn {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.booking-panel .code-form {
+  display: grid;
+  gap: 10px;
+}
+
+.booking-person {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.booking-hint {
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.booking-hint + .btn:disabled {
+  cursor: default;
+}
+
+.booking-done {
+  padding-block: 8px 40px;
+}
+
+.booking-done > div {
+  display: grid;
+  gap: 16px;
+  max-width: 440px;
+  padding: 24px;
+  background: var(--trim);
+  box-shadow: var(--sun);
+}
+
+.booking-done-time {
+  font: 400 28px/1.15 var(--serif);
+}
+
+@media (min-width: 900px) {
+  .booking-panel {
+    margin-top: 26px;
+    padding: 26px 24px 28px;
+    box-shadow: var(--sun);
+  }
+}
